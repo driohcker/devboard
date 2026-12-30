@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞（私下报告）
+    url: https://github.com/driohcker/devboard/security/advisories/new
+    about: 不要为安全漏洞创建公开 Issue；请通过 GitHub Security Advisories 私下报告。
+  - name: 使用与贡献文档
+    url: https://github.com/driohcker/devboard/tree/main/docs
+    about: 安装、开发、测试、分支和发布规范。

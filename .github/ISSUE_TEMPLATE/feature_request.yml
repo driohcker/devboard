@@ -1,0 +1,58 @@
+name: 功能建议
+description: 建议一个符合 DevBoard 定位的新能力或改进
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先阅读 [产品说明](../../PRODUCT.md) 和 [架构说明](../../docs/ARCHITECTURE.md)。DevBoard 当前是单人、本地、无登录工具；团队协作、云同步和远程服务通常不属于当前范围，但仍欢迎说明使用场景。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题
+      description: 现在为什么不够用？请描述具体场景，而不是仅给出解决方案。
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议的方案
+      description: 你希望如何交互、数据如何组织；如果涉及 API/数据库变化，请说明兼容性。
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案
+      description: 可选。是否有更轻量的实现方式或现有功能可以组合？
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 主要涉及区域
+      options:
+        - 看板 / 列表 / 重要级 / 历史
+        - 需求详情 / Markdown / 里程碑
+        - 合并 / 完成 / 数据模型
+        - Windows 打包与启动
+        - 文档 / 开发体验
+        - 其他
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 Issue，确认不是重复建议。
+          required: true
+        - label: 此建议不要求默认暴露公网、添加账号体系或上传用户数据到第三方。
+          required: true

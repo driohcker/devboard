@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.28.5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Verify tag, version metadata and release notes
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag.TrimStart('v')
+          $sourceVersion = (Select-String -Path backend/server.py -Pattern '^APP_VERSION = "([^"]+)"').Matches[0].Groups[1].Value
+          $packageVersion = (Get-Content frontend/package.json -Raw | ConvertFrom-Json).version
+          if ($sourceVersion -ne $version -or $packageVersion -ne $version) {
+            throw "Version mismatch: tag=$tag, backend=$sourceVersion, frontend=$packageVersion"
+          }
+          $notes = "docs/releases/$tag.md"
+          if (-not (Test-Path -LiteralPath $notes)) {
+            throw "Release notes not found: $notes"
+          }
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Run API regression tests
+        run: python backend/tests/test_api.py -v
+
+      - name: Build frontend
+        working-directory: frontend
+        run: pnpm build
+
+      - name: Build Windows package
+        shell: pwsh
+        run: ./scripts/build-portable.ps1 -OutputDir release
+
+      - name: Smoke-test packaged executable
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $exe = "release/DevBoard-$version-windows-x64/DevBoard.exe"
+          ./scripts/smoke-package.ps1 -ExecutablePath $exe -Port 8790 -DataDir "$env:RUNNER_TEMP\devboard-release-smoke"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: DevBoard ${{ github.ref_name }}
+          body_path: docs/releases/${{ github.ref_name }}.md
+          files: |
+            release/DevBoard-*-windows-x64.zip
+            release/SHA256SUMS.txt
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          make_latest: ${{ contains(github.ref_name, '-') && 'false' || 'true' }}
