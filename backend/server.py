@@ -66,18 +66,26 @@ DIST_DIR = BUNDLE_DIR / "frontend" / "dist"
 
 def ensure_stdio() -> None:
     """pythonw.exe has no console; keep startup logs in a local file instead."""
-    if sys.stdout is not None and sys.stderr is not None:
-        return
-    try:
-        log_path = DATA_DIR / "server.log"
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        stream = open(log_path, "a", encoding="utf-8", buffering=1)
-    except OSError:
-        stream = open(os.devnull, "w", encoding="utf-8")
-    if sys.stdout is None:
-        sys.stdout = stream
-    if sys.stderr is None:
-        sys.stderr = stream
+    if sys.stdout is None or sys.stderr is None:
+        try:
+            log_path = DATA_DIR / "server.log"
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            stream = open(log_path, "a", encoding="utf-8", buffering=1)
+        except OSError:
+            stream = open(os.devnull, "w", encoding="utf-8")
+        if sys.stdout is None:
+            sys.stdout = stream
+        if sys.stderr is None:
+            sys.stderr = stream
+    # Redirected stdout can inherit a narrow ANSI code page (for example
+    # cp1252 on Windows CI). Startup messages contain Chinese, so keep logs
+    # readable and never let a printing error abort the server.
+    for stream in (sys.stdout, sys.stderr):
+        if stream is not None and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+            except (AttributeError, OSError, ValueError):
+                pass
 
 STATUS_LABELS = {
     "inbox": "待评估",

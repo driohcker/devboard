@@ -11,7 +11,7 @@ python backend/tests/test_api.py -v
 ```
 
 - 测试类是 `DevBoardApiTest`，位于 `backend/tests/test_api.py`。
-- `setUpClass()` 用 `sys.executable` 启动一个临时后端进程，在 `127.0.0.1` 的随机空闲端口上监听，数据库放在系统临时目录下的独立文件；测试进程中设置 `DEVBOARD_ACTOR=测试用户`。
+- `setUpClass()` 用 `sys.executable` 启动一个临时后端进程，在 `127.0.0.1` 的随机空闲端口上监听，数据库放在系统临时目录下的独立文件；测试进程中设置 `DEVBOARD_ACTOR=测试用户`，并故意设置 `PYTHONIOENCODING=cp1252`，以在所有平台上覆盖“窄 stdout 编码下打印中文启动消息”的回归。
 - 测试结束后通过 `/api/shutdown` 停止服务、等待进程退出并删除临时目录。测试不读取 `data/devboard.db`。
 - 目前包含 4 个回归用例：
   1. `test_completion_milestones_markdown_images_and_export`：完成/重新打开、里程碑增删改、Markdown 图片上传与读回、导出、历史事件、数据库 schema 检查。

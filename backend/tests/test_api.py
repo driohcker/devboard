@@ -93,7 +93,13 @@ class DevBoardApiTest(unittest.TestCase):
             ],
             stdout=cls.log,
             stderr=subprocess.STDOUT,
-            env={**os.environ, "DEVBOARD_ACTOR": "测试用户"},
+            # Deliberately use a narrow code page so startup output encoding
+            # regressions are caught on every platform, not only Windows CI.
+            env={
+                **os.environ,
+                "DEVBOARD_ACTOR": "测试用户",
+                "PYTHONIOENCODING": "cp1252",
+            },
         )
         cls.client = ApiClient(cls.base)
         deadline = time.time() + 10

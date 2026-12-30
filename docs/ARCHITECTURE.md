@@ -84,7 +84,7 @@ DevBoard-1.3.0-windows-x64/
 - 服务地址默认为 `127.0.0.1:8765`，只接受本机连接。`--host` 可以修改绑定地址，但公网暴露不在安全模型内。
 - 冻结版本默认自动打开浏览器；传入 `--no-open` 可关闭。源码版本需要显式 `--open`。
 - 如果目标端口已经有 DevBoard 在运行且允许打开浏览器，新进程不会再次绑定端口，而是打开已有页面后退出。
-- 窗口化进程没有控制台时，`ensure_stdio()` 把启动日志写到数据目录的 `server.log`；无法创建日志文件时退回 `os.devnull`。启动失败在 Windows 冻结版本中还会弹出错误对话框；自动化环境可设置 `DEVBOARD_NO_DIALOG=1` 禁止弹窗并依赖 stderr/日志。
+- 窗口化进程没有控制台时，`ensure_stdio()` 把启动日志写到数据目录的 `server.log`；无法创建日志文件时退回 `os.devnull`。它会把 stdout/stderr 重新配置为 UTF-8（含 `backslashreplace` 错误处理），因此即使管道继承 cp1252 等窄代码页，中文启动消息也不会中断服务。启动失败在 Windows 冻结版本中还会弹出错误对话框；自动化环境可设置 `DEVBOARD_NO_DIALOG=1` 禁止弹窗并依赖 stderr/日志。
 - 退出通过页面左下角“退出工具”调用 `POST /api/shutdown`，或按 Ctrl+C 结束进程。关闭浏览器不会停止服务。
 
 ## 后端
