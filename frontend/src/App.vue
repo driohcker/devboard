@@ -252,6 +252,12 @@ watch(view, () => clearSelection())
 watch([searchQuery, typeFilter, priorityFilter, statusFilter, includeMerged], () => {
   clearSelection()
 })
+watch(statusFilter, (value) => {
+  if (value === 'merged') includeMerged.value = true
+})
+watch(includeMerged, (value) => {
+  if (!value && statusFilter.value === 'merged') statusFilter.value = ''
+})
 
 onMounted(async () => {
   loadingSystems.value = true
@@ -377,14 +383,14 @@ function resetFilters() {
   includeMerged.value = false
 }
 
-function showCompletedRequirements() {
+function showRequirementsByCategory(category) {
   if (!currentSystemId.value) return
   view.value = 'list'
   searchQuery.value = ''
   typeFilter.value = ''
   priorityFilter.value = ''
-  includeMerged.value = false
-  statusFilter.value = 'done'
+  includeMerged.value = category === 'total' || category === 'merged'
+  statusFilter.value = category === 'total' ? '' : category
   clearSelection()
 }
 
@@ -649,17 +655,38 @@ async function exitTool() {
               </div>
             </div>
             <div class="stat-row">
-              <span class="stat-chip"><b>{{ currentStats.total }}</b> 总需求</span>
-              <span class="stat-chip"><i class="stat-dot doing"></i><b>{{ currentStats.doing }}</b> 进行中</span>
+              <button
+                type="button"
+                class="stat-chip stat-button"
+                title="在列表中查看全部需求"
+                @click="showRequirementsByCategory('total')"
+              >
+                <b>{{ currentStats.total }}</b> 总需求
+              </button>
+              <button
+                type="button"
+                class="stat-chip stat-button"
+                title="在列表中查看进行中的需求"
+                @click="showRequirementsByCategory('doing')"
+              >
+                <i class="stat-dot doing"></i><b>{{ currentStats.doing }}</b> 进行中
+              </button>
               <button
                 type="button"
                 class="stat-chip stat-button"
                 title="在列表中查看已完成需求"
-                @click="showCompletedRequirements"
+                @click="showRequirementsByCategory('done')"
               >
                 <i class="stat-dot done"></i><b>{{ currentStats.done }}</b> 已完成
               </button>
-              <span class="stat-chip"><b>{{ currentStats.merged }}</b> 已合并</span>
+              <button
+                type="button"
+                class="stat-chip stat-button"
+                title="在列表中查看已合并需求"
+                @click="showRequirementsByCategory('merged')"
+              >
+                <b>{{ currentStats.merged }}</b> 已合并
+              </button>
             </div>
           </div>
           <div class="header-actions">

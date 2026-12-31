@@ -9,7 +9,7 @@ export const ACTIVE_STATUSES = [
 export const DONE_STATUS = { value: 'done', label: '已完成', color: '#16a34a' }
 export const MERGED_STATUS = { value: 'merged', label: '已合并', color: '#8a8f95' }
 export const ALL_STATUSES = [...ACTIVE_STATUSES, DONE_STATUS, MERGED_STATUS]
-export const LIST_STATUSES = [...ACTIVE_STATUSES, DONE_STATUS]
+export const LIST_STATUSES = [...ACTIVE_STATUSES, DONE_STATUS, MERGED_STATUS]
 export const STATUS_MAP = Object.fromEntries(ALL_STATUSES.map((item) => [item.value, item]))
 
 export const PRIORITIES = [
